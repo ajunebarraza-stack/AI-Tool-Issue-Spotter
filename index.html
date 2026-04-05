@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Tool Legal Issue Spotter — Product Counsel</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-wrap">
+
+  <!-- API Key Modal -->
+  <div class="modal-overlay" id="apiModal">
+    <div class="modal-box">
+      <div class="modal-icon">⚖️</div>
+      <div class="modal-title">AI Legal Issue Spotter</div>
+      <div class="modal-desc">Enter your Anthropic API key to begin analysis. This tool uses Claude to identify legal risks in AI products across seven regulatory domains.</div>
+      <div class="input-group">
+        <label class="input-label">Anthropic API Key</label>
+        <input type="password" class="text-input" id="apiKeyInput" placeholder="sk-ant-..." />
+      </div>
+      <div class="session-note">
+        <span class="lock-icon">🔒</span>
+        <span>API key stored in session memory only — never saved to disk or transmitted except to Anthropic.</span>
+      </div>
+      <button class="btn btn-primary" id="apiKeySubmit">Continue →</button>
+      <div class="error-banner" id="apiKeyError">Please enter a valid Anthropic API key.</div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-logo">
+      <span class="gavel">⚖️</span>
+      <div>
+        <div class="header-title">Legal Issue Spotter</div>
+        <div class="header-sub">AI Product Counsel · Regulatory Analysis</div>
+      </div>
+    </div>
+    <div class="header-badge">
+      <span class="lock-icon">🔒</span>
+      <span>API key stored for session only</span>
+    </div>
+  </header>
+
+  <!-- Screen 1: Input -->
+  <div class="screen active" id="screen-input">
+    <div class="input-screen-wrap">
+      <div class="input-card">
+        <div class="eyebrow">Product Counsel Analysis Suite</div>
+        <h1 class="hero-title">Spot Legal Risks in Any<br><span>AI Tool</span></h1>
+        <p class="hero-sub">Enter an AI product name to receive a structured legal risk assessment across seven regulatory domains — powered by Claude.</p>
+        <div class="input-row">
+          <input type="text" class="text-input" id="toolInput" placeholder="e.g., ChatGPT, Midjourney, Harvey AI..." />
+          <button class="btn btn-primary" id="analyzeBtn">Analyze →</button>
+        </div>
+        <div class="example-pills">
+          <span class="pill" data-tool="ChatGPT">ChatGPT</span>
+          <span class="pill" data-tool="Midjourney">Midjourney</span>
+          <span class="pill" data-tool="Harvey AI">Harvey AI</span>
+          <span class="pill" data-tool="GitHub Copilot">GitHub Copilot</span>
+          <span class="pill" data-tool="Replika">Replika</span>
+          <span class="pill" data-tool="Workday AI">Workday AI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Loading -->
+  <div class="screen" id="screen-loading">
+    <div class="loading-wrap">
+      <div class="spinner-ring"></div>
+      <div class="loading-label" id="loadingLabel">Initializing analysis...</div>
+      <div class="loading-sub" id="loadingSub">This may take 15–30 seconds</div>
+    </div>
+  </div>
+
+  <!-- Screen 3: Results -->
+  <div class="screen" id="screen-results">
+    <div class="container">
+      <div class="back-btn-row">
+        <button class="btn btn-ghost" id="backToInputBtn">← New Analysis</button>
+      </div>
+
+      <div class="error-banner" id="resultsError"></div>
+
+      <!-- Executive Summary -->
+      <div class="exec-card">
+        <div class="exec-label">Executive Summary</div>
+        <div class="exec-tool-name" id="execToolName">—</div>
+        <div class="exec-summary" id="execSummary">—</div>
+        <div>
+          <div class="exec-label" style="margin-bottom:6px;">Overall Risk</div>
+          <div class="risk-badge" id="overallRiskBadge">
+            <span class="risk-dot"></span>
+            <span id="overallRiskText">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legal Buckets -->
+      <div class="buckets-section">
+        <div class="section-title">Legal Risk Domains</div>
+        <div class="buckets-grid" id="bucketsGrid"></div>
+      </div>
+
+      <!-- Recommendation -->
+      <div class="rec-card">
+        <div class="exec-label">Recommendation from Product Counsel</div>
+        <div class="rec-title">Counsel's Assessment</div>
+        <div class="rec-text" id="recText">—</div>
+        <div class="exec-label" style="margin-bottom:12px;">Recommended Actions</div>
+        <div class="actions-list" id="actionsList"></div>
+        <hr class="divider">
+        <div class="cta-row">
+          <button class="btn btn-primary" id="genEmailBtn">Confirm &amp; Generate Memo Email →</button>
+          <span class="cta-note">Generates a CREAC-format internal legal memo</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 4: Email -->
+  <div class="screen" id="screen-email">
+    <div class="container">
+      <div class="back-btn-row">
+        <button class="btn btn-ghost" id="backToResultsBtn">← Back to Analysis</button>
+      </div>
+
+      <div class="exec-label" style="margin-bottom:8px;">Step 3 of 3</div>
+      <h2 class="email-screen-title">Generate Legal Memo Email</h2>
+      <p class="email-screen-sub">Provide your details and we'll draft a professional CREAC-format internal memo covering all flagged legal issues.</p>
+
+      <div class="email-meta-card" id="emailMetaCard">
+        <div class="exec-label">Your Information</div>
+        <div class="form-grid">
+          <div class="input-group">
+            <label class="input-label">Your Name</label>
+            <input type="text" class="text-input" id="userName" placeholder="Jane Smith" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Your Title</label>
+            <input type="text" class="text-input" id="userTitle" placeholder="Senior Product Counsel" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Supervisor's Name</label>
+            <input type="text" class="text-input" id="supervisorName" placeholder="John Doe" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">Supervisor's Email</label>
+            <input type="email" class="text-input" id="supervisorEmail" placeholder="jdoe@company.com" />
+          </div>
+        </div>
+        <div style="margin-top:20px;">
+          <button class="btn btn-primary" id="generateEmailBtn" style="max-width:280px;">Generate Memo Email →</button>
+        </div>
+      </div>
+
+      <div id="emailLoadingWrap" style="display:none; text-align:center; padding:40px 0;">
+        <div class="spinner-ring" style="margin:0 auto 16px;"></div>
+        <div class="loading-label">Drafting legal memo...</div>
+        <div class="loading-sub">Applying CREAC analysis framework</div>
+      </div>
+
+      <div id="emailResultWrap" style="display:none;">
+        <div class="disclaimer">
+          <span class="disclaimer-icon">⚠️</span>
+          <span><strong>Disclaimer:</strong> This analysis is AI-generated and does not constitute legal advice. Review with qualified outside counsel before taking any action or relying on this memo for legal purposes.</span>
+        </div>
+
+        <div class="email-preview">
+          <div class="email-preview-bar">
+            <span class="email-preview-label">📧 Generated Memo Email Preview</span>
+            <div style="display:flex; align-items:center;">
+              <button class="btn btn-ghost" id="copyBtn">Copy to Clipboard</button>
+              <span class="copy-success" id="copySuccess">✓ Copied!</span>
+            </div>
+          </div>
+          <div class="email-body" id="emailBody">—</div>
+        </div>
+      </div>
+
+      <div class="error-banner" id="emailError"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="js/prompts.js"></script>
+<script src="js/api.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
